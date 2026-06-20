@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muath vs Omar · Court Chronicles</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --court: #2D5A3D;
+    --court-light: #3A7A52;
+    --gold: #F2C94C;
+    --ink: #1A1A1A;
+    --muted: #6B7280;
+    --muath: #4F9CF9;
+    --omar: #F97316;
+    --draw: #A78BFA;
+    --card: #FFFFFF;
+    --bg: #F0F2EE;
+    --line: #E2E8E0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; }
+
+  /* HERO */
+  .hero {
+    background: var(--court);
+    background-image:
+      repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(255,255,255,0.04) 59px, rgba(255,255,255,0.04) 60px),
+      repeating-linear-gradient(0deg, transparent, transparent 59px, rgba(255,255,255,0.04) 59px, rgba(255,255,255,0.04) 60px);
+    padding: 48px 24px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 340px; height: 340px;
+    border: 2px solid rgba(255,255,255,0.08);
+    border-radius: 50%;
+  }
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase; margin-bottom: 16px;
+  }
+  .hero-matchup {
+    display: flex; align-items: center; justify-content: center;
+    gap: 20px; margin-bottom: 8px;
+  }
+  .hero-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 10vw, 80px);
+    letter-spacing: 0.03em; line-height: 1;
+  }
+  .hero-name.muath { color: var(--muath); }
+  .hero-name.omar  { color: var(--omar); }
+  .vs-badge {
+    width: 52px; height: 52px; background: var(--gold);
+    border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px; color: var(--ink); flex-shrink: 0;
+  }
+  .hero-subtitle { font-size: 13px; color: rgba(255,255,255,0.45); letter-spacing: 0.05em; margin-top: 4px; }
+
+  /* TABS */
+  .tabs-wrapper {
+    background: var(--court); padding: 0 24px;
+    display: flex; justify-content: center;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    overflow-x: auto;
+  }
+  .tabs { display: flex; }
+  .tab {
+    padding: 14px 22px; font-size: 13px; font-weight: 600;
+    letter-spacing: 0.05em; text-transform: uppercase;
+    color: rgba(255,255,255,0.45); cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s; user-select: none; white-space: nowrap;
+  }
+  .tab:hover { color: rgba(255,255,255,0.75); }
+  .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* MAIN */
+  .main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 64px; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+  /* STAT GRID */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px; margin-bottom: 32px;
+  }
+  .stat-card {
+    background: var(--card); border-radius: 12px;
+    padding: 20px 18px; border: 1px solid var(--line);
+    position: relative; overflow: hidden;
+  }
+  .stat-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+  .stat-card.muath::before  { background: var(--muath); }
+  .stat-card.omar::before   { background: var(--omar); }
+  .stat-card.draw::before   { background: var(--draw); }
+  .stat-card.neutral::before { background: var(--court); }
+  .stat-emoji { font-size: 22px; margin-bottom: 8px; display: block; }
+  .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px; line-height: 1; margin-bottom: 4px;
+  }
+  .stat-card.muath .stat-value  { color: var(--muath); }
+  .stat-card.omar .stat-value   { color: var(--omar); }
+  .stat-card.draw .stat-value   { color: var(--draw); }
+  .stat-card.neutral .stat-value { color: var(--court); }
+  .stat-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* H2H BAR */
+  .h2h-card {
+    background: var(--card); border-radius: 14px;
+    padding: 28px; border: 1px solid var(--line); margin-bottom: 32px;
+  }
+  .h2h-names { display: flex; justify-content: space-between; margin-bottom: 10px; }
+  .h2h-name { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .h2h-name .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .h2h-bar-wrapper {
+    background: var(--bg); border-radius: 99px;
+    height: 14px; overflow: hidden; display: flex; margin-bottom: 8px;
+  }
+  .h2h-bar-muath { background: var(--muath); }
+  .h2h-bar-draw  { background: var(--draw); }
+  .h2h-bar-omar  { background: var(--omar); }
+  .h2h-breakdown { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+
+  /* SETS BAR */
+  .sets-bar-card {
+    background: var(--card); border-radius: 14px;
+    padding: 24px; border: 1px solid var(--line); margin-bottom: 24px;
+  }
+  .sets-bar-title { font-weight: 700; font-size: 15px; margin-bottom: 18px; }
+  .sets-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .sets-row-label { width: 60px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; flex-shrink: 0; }
+  .sets-bar-track { flex: 1; background: var(--bg); border-radius: 99px; height: 10px; overflow: hidden; }
+  .sets-bar-fill { height: 100%; border-radius: 99px; }
+  .sets-bar-fill.muath { background: var(--muath); }
+  .sets-bar-fill.omar  { background: var(--omar); }
+  .sets-row-count { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; width: 36px; text-align: right; }
+
+  /* DURATION BARS */
+  .momentum-card {
+    background: var(--card); border-radius: 14px;
+    padding: 24px; border: 1px solid var(--line); margin-bottom: 32px;
+  }
+  .momentum-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .momentum-subtitle { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+  .momentum-bars { display: flex; gap: 10px; align-items: flex-end; }
+  .m-bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .m-bar { width: 100%; border-radius: 6px 6px 0 0; flex-shrink: 0; }
+  .m-bar.neutral { background: var(--court-light); height: 48px; }
+  .m-bar.highlight { background: var(--gold); height: 80px; }
+  .m-bar.short { background: var(--court-light); height: 36px; }
+  .m-label { font-size: 11px; color: var(--muted); text-align: center; line-height: 1.5; padding-top: 8px; }
+
+  /* MATCH CARDS */
+  .match-list { display: flex; flex-direction: column; gap: 20px; margin-bottom: 40px; }
+  .match-card {
+    background: var(--card); border-radius: 14px;
+    padding: 24px; border: 1px solid var(--line);
+    position: relative; overflow: hidden;
+  }
+  .match-card.muath-win { border-left: 4px solid var(--muath); }
+  .match-card.draw      { border-left: 4px solid var(--draw); }
+  .match-header {
+    display: flex; justify-content: space-between;
+    align-items: flex-start; margin-bottom: 20px;
+    flex-wrap: wrap; gap: 8px;
+  }
+  .match-title { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 0.04em; }
+  .match-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .badge {
+    padding: 4px 10px; border-radius: 99px; font-size: 11px;
+    font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .badge.muath-win { background: #EBF5FF; color: var(--muath); }
+  .badge.draw      { background: #F3F0FF; color: var(--draw); }
+  .badge.date      { background: var(--bg); color: var(--muted); }
+  .badge.duration  { background: #F0FDF4; color: var(--court-light); }
+  .badge.duration.long { background: #FEF3C7; color: #92400E; }
+  .badge.env       { background: #F0FDF4; color: #065F46; }
+  .badge.new       { background: #FEF3C7; color: #92400E; }
+
+  /* SET DISPLAY */
+  .sets-timeline { display: flex; flex-direction: column; gap: 10px; }
+  .set-row {
+    display: grid;
+    grid-template-columns: 90px 1fr 1fr;
+    align-items: center;
+    gap: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  .set-label-cell {
+    background: var(--bg);
+    padding: 12px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-right: 1px solid var(--line);
+  }
+  .set-label-cell .set-num { font-size: 18px; font-family: 'Bebas Neue', sans-serif; display: block; color: var(--ink); letter-spacing: 0.04em; }
+  .set-player-cell {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .set-player-cell.left-cell { border-right: 1px solid var(--line); }
+  .set-player-cell.winner { background: #F0FDF4; }
+  .set-player-cell.loser  { background: #FAFAFA; }
+  .set-player-cell.inc    { background: #FFFBEB; }
+  .set-player-name {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 13px; font-weight: 600;
+  }
+  .set-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .set-score {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px; line-height: 1;
+  }
+  .set-score.winner { color: var(--court); }
+  .set-score.loser  { color: #CBD5E1; }
+  .set-score.inc    { color: #F59E0B; }
+  .set-inc-note { font-size: 11px; color: #B45309; font-style: italic; }
+  .set-win-icon { font-size: 14px; }
+  .serve-note { font-size: 11px; color: var(--draw); font-weight: 600; }
+
+  /* PLAYER SET HISTORY — card list design */
+  .sh-list { display: flex; flex-direction: column; gap: 16px; }
+  .sh-match-block { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+  .sh-match-header {
+    background: var(--bg); padding: 10px 14px;
+    font-size: 12px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--line);
+  }
+  .sh-set-item {
+    display: flex; align-items: center;
+    padding: 12px 14px; gap: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .sh-set-item:last-child { border-bottom: none; }
+  .sh-set-item.won  { background: #F0FDF4; }
+  .sh-set-item.lost { background: #FAFAFA; }
+  .sh-set-item.inc  { background: #FFFBEB; }
+  .sh-set-label {
+    flex: 1; font-size: 13px; font-weight: 600; color: var(--ink);
+  }
+  .sh-scores {
+    display: flex; align-items: center; gap: 4px;
+    flex-shrink: 0;
+  }
+  .sh-num {
+    font-family: 'Bebas Neue', sans-serif; font-size: 26px; line-height: 1; min-width: 22px; text-align: center;
+  }
+  .sh-num.won  { color: var(--court); }
+  .sh-num.lost { color: #CBD5E1; }
+  .sh-num.inc  { color: #F59E0B; }
+  .sh-dash { font-size: 14px; color: var(--line); font-weight: 300; }
+  .sh-pill {
+    flex-shrink: 0; display: inline-block; padding: 3px 10px;
+    border-radius: 99px; font-size: 11px; font-weight: 700;
+  }
+  .sh-pill.w    { background: #DCFCE7; color: #166534; }
+  .sh-pill.l    { background: #FEE2E2; color: #991B1B; }
+  .sh-pill.inc  { background: #FEF3C7; color: #92400E; }
+
+  /* PROFILE HEADER */
+  .profile-header {
+    border-radius: 16px; padding: 32px; margin-bottom: 24px;
+    display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+  }
+  .profile-header.muath { background: linear-gradient(135deg, #1A3F6F 0%, #2D6EB0 100%); }
+  .profile-header.omar  { background: linear-gradient(135deg, #7C2D12 0%, #C2410C 100%); }
+  .player-avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 38px; background: rgba(255,255,255,0.15); flex-shrink: 0;
+  }
+  .profile-info { flex: 1; }
+  .profile-name { font-family: 'Bebas Neue', sans-serif; font-size: 44px; color: white; letter-spacing: 0.04em; line-height: 1; margin-bottom: 6px; }
+  .profile-tagline { font-size: 13px; color: rgba(255,255,255,0.6); letter-spacing: 0.05em; }
+  .profile-record { text-align: right; }
+  .record-big { font-family: 'Bebas Neue', sans-serif; font-size: 52px; color: white; line-height: 1; }
+  .record-label { font-size: 11px; color: rgba(255,255,255,0.5); letter-spacing: 0.1em; text-transform: uppercase; }
+
+  /* INSIGHTS */
+  .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px; margin-bottom: 32px;
+  }
+  .insight-card { background: var(--card); border-radius: 14px; padding: 22px; border: 1px solid var(--line); }
+  .insight-icon { font-size: 28px; margin-bottom: 10px; }
+  .insight-headline { font-weight: 800; font-size: 15px; margin-bottom: 6px; color: var(--ink); }
+  .insight-body { font-size: 13.5px; line-height: 1.65; color: #4B5563; }
+  .insight-tag {
+    display: inline-block; margin-top: 10px;
+    padding: 3px 9px; border-radius: 99px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+  }
+  .tag-trend   { background: #FEF3C7; color: #92400E; }
+  .tag-pattern { background: #EDE9FE; color: #5B21B6; }
+  .tag-caution { background: #FEF9EE; color: #B45309; }
+
+  /* SUMMARY TABLE */
+  .summary-table { width: 100%; border-collapse: collapse; }
+  .summary-table th {
+    text-align: left; font-size: 11px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted); padding: 8px 12px;
+    border-bottom: 2px solid var(--line);
+  }
+  .summary-table td { padding: 11px 12px; font-size: 14px; border-bottom: 1px solid var(--line); }
+  .summary-table tr:last-child td { border-bottom: none; }
+
+  /* GAMES BAR (new) */
+  .games-bar-card {
+    background: var(--card); border-radius: 14px;
+    padding: 24px; border: 1px solid var(--line); margin-bottom: 24px;
+  }
+
+  /* TREND CHARTS (SVG line charts) */
+  .trend-card {
+    background: var(--card); border-radius: 14px;
+    padding: 24px; border: 1px solid var(--line); margin-bottom: 24px;
+  }
+  .trend-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .trend-subtitle { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+  .trend-chart-wrap { width: 100%; overflow-x: auto; }
+  .trend-svg { width: 100%; height: auto; display: block; min-width: 320px; }
+  .trend-legend { display: flex; gap: 18px; margin-top: 12px; flex-wrap: wrap; }
+  .trend-legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .trend-legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .trend-callout {
+    margin-top: 14px; padding: 12px 14px; background: var(--bg);
+    border-radius: 10px; font-size: 12.5px; color: #4B5563; line-height: 1.6;
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center; padding: 24px; font-size: 12px;
+    color: var(--muted); border-top: 1px solid var(--line); margin-top: 20px;
+  }
+
+  @media (max-width: 600px) {
+    .hero-name { font-size: 44px; }
+    .profile-header { flex-direction: column; align-items: flex-start; }
+    .profile-record { text-align: left; }
+    .set-row { grid-template-columns: 70px 1fr 1fr; }
+    .set-score { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">🎾 Court Chronicles · Private Match Series · Riyadh</div>
+  <div class="hero-matchup">
+    <div class="hero-name muath">Muath</div>
+    <div class="vs-badge">VS</div>
+    <div class="hero-name omar">Omar</div>
+  </div>
+  <div class="hero-subtitle">5 matches played · May–June 2026 · All in Riyadh summer heat ☀️</div>
+</div>
+
+<!-- TABS -->
+<div class="tabs-wrapper">
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('overview')">📊 Overview</div>
+    <div class="tab" onclick="showTab('gamestats')">🎾 Game Stats</div>
+    <div class="tab" onclick="showTab('insights')">💡 Insights</div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ========================= OVERVIEW + MATCHES ========================= -->
+<div class="page active" id="page-overview">
+
+  <div class="section-label">Series Record</div>
+  <div class="stat-grid">
+    <div class="stat-card muath">
+      <span class="stat-emoji">🏆</span>
+      <div class="stat-value">2</div>
+      <div class="stat-label">Muath Wins</div>
+    </div>
+    <div class="stat-card draw">
+      <span class="stat-emoji">🤝</span>
+      <div class="stat-value">3</div>
+      <div class="stat-label">Draws</div>
+    </div>
+    <div class="stat-card omar">
+      <span class="stat-emoji">🏆</span>
+      <div class="stat-value">0</div>
+      <div class="stat-label">Omar Wins</div>
+    </div>
+    <div class="stat-card neutral">
+      <span class="stat-emoji">🎾</span>
+      <div class="stat-value">5</div>
+      <div class="stat-label">Matches Played</div>
+    </div>
+    <div class="stat-card neutral">
+      <span class="stat-emoji">📦</span>
+      <div class="stat-value">12</div>
+      <div class="stat-label">Completed Sets</div>
+    </div>
+    <div class="stat-card neutral">
+      <span class="stat-emoji">⏱️</span>
+      <div class="stat-value">8h 25m</div>
+      <div class="stat-label">Total Play Time</div>
+    </div>
+    <div class="stat-card neutral">
+      <span class="stat-emoji">🏃</span>
+      <div class="stat-value">2h 5m</div>
+      <div class="stat-label">Warmup / Practice Time</div>
+    </div>
+  </div>
+
+  <div class="section-label">Head-to-Head · Matches</div>
+  <div class="h2h-card">
+    <div class="h2h-names">
+      <div class="h2h-name"><div class="dot" style="background:var(--muath)"></div>Muath</div>
+      <div style="font-size:13px;color:var(--muted);font-weight:500;">Draws</div>
+      <div class="h2h-name">Omar<div class="dot" style="background:var(--omar)"></div></div>
+    </div>
+    <div class="h2h-bar-wrapper">
+      <div class="h2h-bar-muath" style="width:40%"></div>
+      <div class="h2h-bar-draw"  style="width:60%"></div>
+      <div class="h2h-bar-omar"  style="width:0%"></div>
+    </div>
+    <div class="h2h-breakdown">
+      <span>2 wins (40%)</span>
+      <span>3 draws (60%)</span>
+      <span>0 wins (0%)</span>
+    </div>
+  </div>
+
+  <div class="section-label">Sets Won (Completed Sets Only)</div>
+  <div class="sets-bar-card">
+    <div class="sets-bar-title">Sets Won — 12 completed sets across 5 matches</div>
+    <div class="sets-row">
+      <div class="sets-row-label">Muath</div>
+      <div class="sets-bar-track"><div class="sets-bar-fill muath" style="width:66.7%"></div></div>
+      <div class="sets-row-count" style="color:var(--muath)">8</div>
+    </div>
+    <div class="sets-row">
+      <div class="sets-row-label">Omar</div>
+      <div class="sets-bar-track"><div class="sets-bar-fill omar" style="width:33.3%"></div></div>
+      <div class="sets-row-count" style="color:var(--omar)">4</div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-top:12px;">📌 Muath wins <strong>66.7% of completed sets</strong> (8 of 12). 3 incomplete sets (time-called) are excluded.</div>
+  </div>
+
+  <div class="section-label">Games Won (Completed Sets Only)</div>
+  <div class="games-bar-card">
+    <div class="sets-bar-title">Games Won — every individual game across all completed sets</div>
+    <div class="sets-row">
+      <div class="sets-row-label">Muath</div>
+      <div class="sets-bar-track"><div class="sets-bar-fill muath" style="width:56.3%"></div></div>
+      <div class="sets-row-count" style="color:var(--muath)">67</div>
+    </div>
+    <div class="sets-row">
+      <div class="sets-row-label">Omar</div>
+      <div class="sets-bar-track"><div class="sets-bar-fill omar" style="width:43.7%"></div></div>
+      <div class="sets-row-count" style="color:var(--omar)">52</div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-top:12px;">📌 Muath wins <strong>56.3% of all games played</strong> (67 of 119). A smaller edge than his set-level dominance — meaning Muath's sets aren't always blowouts, but he closes them out more often.</div>
+  </div>
+
+  <div class="section-label">Session Duration</div>
+  <div class="momentum-card">
+    <div class="momentum-title">Net Play Time by Match</div>
+    <div class="momentum-subtitle">Actual play time only · 25 min warmup/practice deducted from every session</div>
+    <div class="momentum-bars">
+      <div class="m-bar-group">
+        <div class="m-bar neutral" style="height:49px"></div>
+        <div class="m-label">Match 1<br>1h 35m</div>
+      </div>
+      <div class="m-bar-group">
+        <div class="m-bar neutral" style="height:49px"></div>
+        <div class="m-label">Match 2<br>1h 35m</div>
+      </div>
+      <div class="m-bar-group">
+        <div class="m-bar highlight" style="height:80px"></div>
+        <div class="m-label">Match 3<br>2h 35m ⭐</div>
+      </div>
+      <div class="m-bar-group">
+        <div class="m-bar neutral" style="height:49px"></div>
+        <div class="m-label">Match 4<br>1h 35m</div>
+      </div>
+      <div class="m-bar-group">
+        <div class="m-bar short" style="height:34px"></div>
+        <div class="m-label">Match 5<br>1h 5m</div>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-top:16px;">⏱️ Every session also includes <strong>25 min of warmup and practice hits</strong> before the match — that's <strong>2h 5min of warmup time</strong> banked across the 5 matches so far, tracked separately from play time.</div>
+  </div>
+
+  <!-- ===== TREND CHARTS ===== -->
+  <div class="section-label">📈 Performance Over Time</div>
+
+  <div class="trend-card">
+    <div class="trend-title">Cumulative Set Win Rate</div>
+    <div class="trend-subtitle">% of all completed sets won, tracked match-by-match from the start of the series</div>
+    <div class="trend-chart-wrap">
+      <svg class="trend-svg" viewBox="0 0 600 170" xmlns="http://www.w3.org/2000/svg">
+        <!-- gridlines -->
+        <line x1="10" y1="10" x2="590" y2="10" stroke="#E2E8E0" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="10" y1="80" x2="590" y2="80" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4,3"/>
+        <line x1="10" y1="150" x2="590" y2="150" stroke="#E2E8E0" stroke-width="1" stroke-dasharray="3,3"/>
+        <text x="595" y="83" font-size="10" fill="#9CA3AF" text-anchor="start">50%</text>
+        <!-- Omar line -->
+        <polyline points="10,80 155,80 300,97.5 445,94.0 590,103.4" fill="none" stroke="#F97316" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Muath line -->
+        <polyline points="10,80 155,80 300,62.5 445,66.0 590,56.6" fill="none" stroke="#4F9CF9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- dots -->
+        <circle cx="10" cy="80" r="4" fill="#4F9CF9"/>
+        <circle cx="155" cy="80" r="4" fill="#4F9CF9"/>
+        <circle cx="300" cy="62.5" r="4" fill="#4F9CF9"/>
+        <circle cx="445" cy="66.0" r="4" fill="#4F9CF9"/>
+        <circle cx="590" cy="56.6" r="4.5" fill="#4F9CF9" stroke="white" stroke-width="1.5"/>
+        <circle cx="10" cy="80" r="4" fill="#F97316"/>
+        <circle cx="155" cy="80" r="4" fill="#F97316"/>
+        <circle cx="300" cy="97.5" r="4" fill="#F97316"/>
+        <circle cx="445" cy="94.0" r="4" fill="#F97316"/>
+        <circle cx="590" cy="103.4" r="4.5" fill="#F97316" stroke="white" stroke-width="1.5"/>
+        <!-- x labels -->
+        <text x="10" y="165" font-size="11" fill="#6B7280" text-anchor="middle">M1</text>
+        <text x="155" y="165" font-size="11" fill="#6B7280" text-anchor="middle">M2</text>
+        <text x="300" y="165" font-size="11" fill="#6B7280" text-anchor="middle">M3</text>
+        <text x="445" y="165" font-size="11" fill="#6B7280" text-anchor="middle">M4</text>
+        <text x="590" y="165" font-size="11" fill="#6B7280" text-anchor="middle">M5</text>
+      </svg>
+    </div>
+    <div class="trend-legend">
+      <div class="trend-legend-item"><div class="trend-legend-dot" style="background:var(--muath)"></div>Muath — now 66.7%</div>
+      <div class="trend-legend-item"><div class="trend-legend-dot" style="background:var(--omar)"></div>Omar — now 33.3%</div>
+    </div>
+    <div class="trend-callout">📌 Muath's set win rate has climbed from a flat 50% (after Match 2) to 66.7% today. The gap is <strong>widening</strong>, not closing — every match since Match 2 has stretched the lead further in his favor.</div>
+  </div>
+
+  <div class="trend-card">
+    <div class="trend-title">Cumulative Game Win Rate</div>
+    <div class="trend-subtitle">% of all individual games won, tracked match-by-match from the start of the series</div>
+    <div class="trend-chart-wrap">
+      <svg class="trend-svg" viewBox="0 0 600 170" xmlns="http://www.w3.org/2000/svg">
+        <line x1="10" y1="10" x2="590" y2="10" stroke="#E2E8E0" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="10" y1="80" x2="590" y2="80" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4,3"/>
+        <line x1="10" y1="150" x2="590" y2="150" stroke="#E2E8E0" stroke-width="1" stroke-dasharray="3,3"/>
+        <text x="595" y="83" font-size="10" fill="#9CA3AF" text-anchor="start">50%</text>
+        <!-- Omar line -->
+        <polyline points="10,80 155,78.6 300,87.6 445,87.1 590,88.8" fill="none" stroke="#F97316" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Muath line -->
+        <polyline points="10,80 155,81.4 300,72.4 445,72.9 590,71.2" fill="none" stroke="#4F9CF9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="10" cy="80" r="4" fill="#4F9CF9"/>
+        <circle cx="155" cy="81.4" r="4" fill="#4F9CF9"/>
+        <circle cx="300" cy="72.4" r="4" fill="#4F9CF9"/>
+        <circle cx="445" cy="72.9" r="4" fill="#4F9CF9"/>
+        <circle cx="590" cy="71.2" r="4.5" fill="#4F9CF9" stroke="white" stroke-width="1.5"/>
+        <circle cx="10" cy="80" r="4" fill="#F97316"/>
+        <circle cx="155" cy="78.6" r="4" fill="#F97316"/>
+        <circle cx="300" cy="87.6" r="4" fill="#F97316"/>
+        <circle cx="445" cy="87.1" r="4" fill="#F97316"/>
+        <circle cx="590" cy="88.8" r="4.5" fill="#F97316" stroke="white" stroke-width="1.5"/>
+        <text x="10" y="165" font-size="11" fill="#6B7280" text-anchor="middle">M1</text>
+        <text x="155" y="165" font-size="11" fill="#6B7280" text-anchor="middle">M2</text>
+        <text x="300" y="165" font-size="11" fill="#6B7280" text-anchor="middle">M3</text>
+        <text x="445" y="165" font-size="11" fill="#6B7280" text-anchor="middle">M4</text>
+        <text x="590" y="165" font-size="11" fill="#6B7280" text-anchor="middle">M5</text>
+      </svg>
+    </div>
+    <div class="trend-legend">
+      <div class="trend-legend-item"><div class="trend-legend-dot" style="background:var(--muath)"></div>Muath — now 56.3%</div>
+      <div class="trend-legend-item"><div class="trend-legend-dot" style="background:var(--omar)"></div>Omar — now 43.7%</div>
+    </div>
+    <div class="trend-callout">📌 The game-level gap is smaller and steadier than the set-level gap (roughly 56/44 since Match 3), suggesting Muath wins more of the close, grindy games but the gap there isn't accelerating the way the set gap is. <strong>Worth watching whether these two lines converge or diverge with more matches.</strong></div>
+  </div>
+
+</div><!-- end overview page -->
+
+
+<!-- ========================= GAME STATS PAGE ========================= -->
+<div class="page" id="page-gamestats">
+
+  <div class="section-label">📊 Summary Stats</div>
+  <div class="h2h-card">
+    <table class="summary-table">
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th style="color:var(--muath)">🔵 Muath</th>
+          <th style="color:var(--omar)">🟠 Omar</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Matches Won</td><td style="font-weight:700;color:var(--muath)">2</td><td style="color:var(--muted)">0</td></tr>
+        <tr><td>Matches Drawn</td><td>3</td><td>3</td></tr>
+        <tr><td>Sets Won (completed)</td><td style="font-weight:700;color:var(--muath)">8</td><td>4</td></tr>
+        <tr><td>Set Win Rate</td><td style="font-weight:700;color:var(--muath)">66.7%</td><td>33.3%</td></tr>
+        <tr><td>Games Won (completed sets)</td><td style="font-weight:700;color:var(--muath)">67</td><td>52</td></tr>
+        <tr><td>Game Win Rate</td><td style="font-weight:700;color:var(--muath)">56.3%</td><td>43.7%</td></tr>
+        <tr><td>First Set Won (per match)</td><td>1 of 5</td><td style="font-weight:700;color:var(--omar)">3 of 5</td></tr>
+        <tr><td>Sets reaching a 5–5 tie — won</td><td style="font-weight:700;color:var(--muath)">3 of 3</td><td>0 of 3</td></tr>
+        <tr><td>Incomplete sets — who was leading</td><td style="font-weight:700;color:var(--muath)">1 of 3</td><td>2 of 3</td></tr>
+        <tr><td>Avg completed sets per match</td><td colspan="2" style="text-align:center;color:var(--muted)">2.4 (median: 2)</td></tr>
+        <tr><td>Avg net play time per match</td><td colspan="2" style="text-align:center;color:var(--muted)">1h 41min (excl. 25 min warmup)</td></tr>
+        <tr><td>Total warmup/practice time</td><td colspan="2" style="text-align:center;color:var(--muted)">2h 5min across 5 sessions</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-label">Full Match Log</div>
+  <div class="match-list">
+
+    <!-- MATCH 1 -->
+    <div class="match-card draw">
+      <div class="match-header">
+        <div class="match-title">Match 1 · Draw</div>
+        <div class="match-meta">
+          <span class="badge draw">🤝 Draw</span>
+          <span class="badge date">📅 Fri, May 22, 2026</span>
+          <span class="badge duration">⏱️ 1h 35m play</span>
+          <span class="badge env">🏃 +25m warmup</span>
+          <span class="badge env">🌙 Night match</span>
+        </div>
+      </div>
+      <div class="sets-timeline">
+        <div class="set-row">
+          <div class="set-label-cell"><span class="set-num">Set 1</span></div>
+          <div class="set-player-cell winner left-cell">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--omar)"></div>Omar</div>
+            <div style="display:flex;align-items:center;gap:6px;"><span class="set-win-icon">✅</span><span class="set-score winner">6</span></div>
+          </div>
+          <div class="set-player-cell loser">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--muath)"></div>Muath</div>
+            <div><span class="set-score loser">4</span></div>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label-cell"><span class="set-num">Set 2</span></div>
+          <div class="set-player-cell loser left-cell">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--omar)"></div>Omar</div>
+            <div><span class="set-score loser">7</span></div>
+          </div>
+          <div class="set-player-cell winner">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--muath)"></div>Muath</div>
+            <div style="display:flex;align-items:center;gap:6px;"><span class="set-win-icon">✅</span><span class="set-score winner">9</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:14px;font-size:12.5px;color:var(--muted);">🔍 <em>Omar dominated the opener. Muath clawed back a tight, extended Set 2 — drawn to 7-7 before breaking through. Classic template for this rivalry.</em></div>
+    </div>
+
+    <!-- MATCH 2 -->
+    <div class="match-card draw">
+      <div class="match-header">
+        <div class="match-title">Match 2 · Draw</div>
+        <div class="match-meta">
+          <span class="badge draw">🤝 Draw</span>
+          <span class="badge date">📅 Fri, May 29, 2026</span>
+          <span class="badge duration">⏱️ 1h 35m play</span>
+          <span class="badge env">🏃 +25m warmup</span>
+        </div>
+      </div>
+      <div class="sets-timeline">
+        <div class="set-row">
+          <div class="set-label-cell"><span class="set-num">Set 1</span></div>
+          <div class="set-player-cell winner left-cell">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--omar)"></div>Omar</div>
+            <div style="display:flex;align-items:center;gap:6px;"><span class="set-win-icon">✅</span><span class="set-score winner">6</span></div>
+          </div>
+          <div class="set-player-cell loser">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--muath)"></div>Muath</div>
+            <div><span class="set-score loser">3</span></div>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label-cell"><span class="set-num">Set 2</span></div>
+          <div class="set-player-cell loser left-cell">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--omar)"></div>Omar</div>
+            <div><span class="set-score loser">7</span></div>
+          </div>
+          <div class="set-player-cell winner">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--muath)"></div>Muath</div>
+            <div style="display:flex;align-items:center;gap:6px;"><span class="set-win-icon">✅</span><span class="set-score winner">9</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:14px;font-size:12.5px;color:var(--muted);">🔍 <em>An eerily identical replay of Match 1. Omar wins Set 1, Muath grinds through another exhausting Set 2. Two matches, same script.</em></div>
+    </div>
+
+    <!-- MATCH 3 -->
+    <div class="match-card muath-win">
+      <div class="match-header">
+        <div class="match-title">Match 3 · Muath Wins 🏆</div>
+        <div class="match-meta">
+          <span class="badge muath-win">🔵 Muath Wins</span>
+          <span class="badge date">📅 Sat, Jun 6, 2026</span>
+          <span class="badge duration long">⏱️ 2h 35m play (extended)</span>
+          <span class="badge env">🏃 +25m warmup</span>
+        </div>
+      </div>
+      <div class="sets-timeline">
+        <div class="set-row">
+          <div class="set-label-cell"><span class="set-num">Set 1</span></div>
+          <div class="set-player-cell loser left-cell">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--omar)"></div>Omar</div>
+            <div><span class="set-score loser">2</span></div>
+          </div>
+          <div class="set-player-cell winner">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--muath)"></div>Muath</div>
+            <div style="display:flex;align-items:center;gap:6px;"><span class="set-win-icon">✅</span><span class="set-score winner">6</span></div>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label-cell"><span class="set-num">Set 2</span></div>
+          <div class="set-player-cell loser left-cell">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--omar)"></div>Omar</div>
+            <div><span class="set-score loser">2</span></div>
+          </div>
+          <div class="set-player-cell winner">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--muath)"></div>Muath</div>
+            <div style="display:flex;align-items:center;gap:6px;"><span class="set-win-icon">✅</span><span class="set-score winner">6</span></div>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label-cell"><span class="set-num">Set 3</span></div>
+          <div class="set-player-cell winner left-cell">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--omar)"></div>Omar</div>
+            <div style="display:flex;align-items:center;gap:6px;"><span class="set-win-icon">✅</span><span class="set-score winner">6</span></div>
+          </div>
+          <div class="set-player-cell loser">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--muath)"></div>Muath</div>
+            <div><span class="set-score loser">3</span></div>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label-cell"><span class="set-num">Set 4</span></div>
+          <div class="set-player-cell loser left-cell">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--omar)"></div>Omar</div>
+            <div><span class="set-score loser">1</span></div>
+          </div>
+          <div class="set-player-cell winner">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--muath)"></div>Muath</div>
+            <div style="display:flex;align-items:center;gap:6px;"><span class="set-win-icon">✅</span><span class="set-score winner">6</span></div>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label-cell"><span class="set-num">Set 5</span><span style="font-size:10px;color:var(--muted)">Incomplete</span></div>
+          <div class="set-player-cell inc left-cell">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--omar)"></div>Omar</div>
+            <div><span class="set-score inc">2</span></div>
+          </div>
+          <div class="set-player-cell inc">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--muath)"></div>Muath</div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;">
+              <span class="set-score inc">5</span>
+              <span class="set-inc-note">leading</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:14px;font-size:12.5px;color:var(--muted);">🔍 <em>The first clear winner. Muath won Sets 1, 2, 4 convincingly. Omar took a breather with Set 3. Match called at Set 5 with Muath leading — final count 3–1 sets to Muath. Longest match of the series.</em></div>
+    </div>
+
+    <!-- MATCH 4 -->
+    <div class="match-card draw">
+      <div class="match-header">
+        <div class="match-title">Match 4 · Draw</div>
+        <div class="match-meta">
+          <span class="badge draw">🤝 Draw</span>
+          <span class="badge date">📅 Sat, Jun 13, 2026</span>
+          <span class="badge duration">⏱️ 1h 35m play</span>
+          <span class="badge env">🏃 +25m warmup</span>
+          <span class="badge env">🌤️ Played in shade</span>
+        </div>
+      </div>
+      <div class="sets-timeline">
+        <div class="set-row">
+          <div class="set-label-cell"><span class="set-num">Set 1</span></div>
+          <div class="set-player-cell winner left-cell">
+            <div class="set-player-name">
+              <div class="set-dot" style="background:var(--omar)"></div>Omar
+              <span class="serve-note">🎾 served first</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;"><span class="set-win-icon">✅</span><span class="set-score winner">6</span></div>
+          </div>
+          <div class="set-player-cell loser">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--muath)"></div>Muath</div>
+            <div><span class="set-score loser">2</span></div>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label-cell"><span class="set-num">Set 2</span></div>
+          <div class="set-player-cell loser left-cell">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--omar)"></div>Omar</div>
+            <div><span class="set-score loser">1</span></div>
+          </div>
+          <div class="set-player-cell winner">
+            <div class="set-player-name">
+              <div class="set-dot" style="background:var(--muath)"></div>Muath
+              <span class="serve-note">🎾 served first</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;"><span class="set-win-icon">✅</span><span class="set-score winner">6</span></div>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label-cell"><span class="set-num">Set 3</span><span style="font-size:10px;color:var(--muted)">Incomplete</span></div>
+          <div class="set-player-cell inc left-cell">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--omar)"></div>Omar</div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;">
+              <span class="set-score inc">3</span>
+              <span class="set-inc-note">leading</span>
+            </div>
+          </div>
+          <div class="set-player-cell inc">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--muath)"></div>Muath</div>
+            <div><span class="set-score inc">1</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:14px;font-size:12.5px;color:var(--muted);">🔍 <em>Each player won the set they served first — the only match with serve data recorded (until Match 5). A perfect 1–1 mirror, with Omar heading into Set 3 when time was called.</em></div>
+    </div>
+
+    <!-- MATCH 5 -->
+    <div class="match-card muath-win">
+      <div class="match-header">
+        <div class="match-title">Match 5 · Muath Wins 🏆</div>
+        <div class="match-meta">
+          <span class="badge muath-win">🔵 Muath Wins 2–0</span>
+          <span class="badge new">🆕 Latest</span>
+          <span class="badge date">📅 Today, 7–9 AM</span>
+          <span class="badge duration">⏱️ 1h 5m play</span>
+          <span class="badge env">🏃 +25m warmup</span>
+          <span class="badge env">🌤️ Shaded court</span>
+        </div>
+      </div>
+      <div class="sets-timeline">
+        <div class="set-row">
+          <div class="set-label-cell"><span class="set-num">Set 1</span></div>
+          <div class="set-player-cell loser left-cell">
+            <div class="set-player-name">
+              <div class="set-dot" style="background:var(--omar)"></div>Omar
+              <span class="serve-note">🎾 served first</span>
+            </div>
+            <div><span class="set-score loser">3</span></div>
+          </div>
+          <div class="set-player-cell winner">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--muath)"></div>Muath</div>
+            <div style="display:flex;align-items:center;gap:6px;"><span class="set-win-icon">✅</span><span class="set-score winner">6</span></div>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label-cell"><span class="set-num">Set 2</span></div>
+          <div class="set-player-cell loser left-cell">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--omar)"></div>Omar</div>
+            <div><span class="set-score loser">5</span></div>
+          </div>
+          <div class="set-player-cell winner">
+            <div class="set-player-name">
+              <div class="set-dot" style="background:var(--muath)"></div>Muath
+              <span class="serve-note">🎾 served first</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;"><span class="set-win-icon">✅</span><span class="set-score winner">7</span></div>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label-cell"><span class="set-num">Set 3</span><span style="font-size:10px;color:var(--muted)">Incomplete</span></div>
+          <div class="set-player-cell inc left-cell">
+            <div class="set-player-name">
+              <div class="set-dot" style="background:var(--omar)"></div>Omar
+              <span class="serve-note">🎾 served first</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;">
+              <span class="set-score inc">5</span>
+              <span class="set-inc-note">leading</span>
+            </div>
+          </div>
+          <div class="set-player-cell inc">
+            <div class="set-player-name"><div class="set-dot" style="background:var(--muath)"></div>Muath</div>
+            <div><span class="set-score inc">3</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:14px;font-size:12.5px;color:var(--muted);">🔍 <em>Muath's first clean 2-0 match win. Set 2 was another grind that reached 5-5 before Muath pulled away to 7-5 — the third time he's won a set after a 5-5 tie. Set 3 was incomplete with Omar leading 5-3 when time ran out (excluded from set/game counts). Shortest match of the series at 1h 5m of net play.</em></div>
+    </div>
+
+  </div><!-- end match-list -->
+
+</div><!-- end game stats page -->
+
+
+<!-- ========================= INSIGHTS PAGE ========================= -->
+<div class="page" id="page-insights">
+
+  <div class="section-label">📈 Trends & Patterns</div>
+  <div class="insights-grid">
+
+    <div class="insight-card">
+      <div class="insight-icon">📊</div>
+      <div class="insight-headline">The gap is widening, not closing</div>
+      <div class="insight-body"><strong>Muath's cumulative set win rate has gone from 50% → 66.7% over 5 matches.</strong> Omar's has gone the opposite way: 50% → 33.3%. This isn't a one-match blip — it's a consistent trend since Match 3. See the trend charts in the Overview tab for the full picture.</div>
+      <span class="insight-tag tag-trend">Strong Trend</span>
+    </div>
+
+    <div class="insight-card">
+      <div class="insight-icon">🔒</div>
+      <div class="insight-headline">Muath owns the 5-5 tiebreak moment</div>
+      <div class="insight-body"><strong>Every set that has reached 5–5 has been won by Muath — three for three</strong> (9–7, 9–7, 7–5). Whatever happens at that pressure point — fitness, nerve, shot selection — has consistently favored him. This is the single clearest pattern in the whole series so far.</div>
+      <span class="insight-tag tag-pattern">Strong Pattern</span>
+    </div>
+
+    <div class="insight-card">
+      <div class="insight-icon">🚦</div>
+      <div class="insight-headline">Omar starts, Muath answers — still holding</div>
+      <div class="insight-body">Across 5 matches, Omar has won the first set in 3 of them. But Match 5 broke the pattern slightly — he lost Set 1 despite serving it. The overall shape still holds: Omar's early pressure hasn't translated into closing out a match.</div>
+      <span class="insight-tag tag-trend">Emerging Trend</span>
+    </div>
+
+    <div class="insight-card">
+      <div class="insight-icon">🎯</div>
+      <div class="insight-headline">Serve advantage — weakening evidence</div>
+      <div class="insight-body">Match 4 suggested the first server of a set tends to win it. <strong>Match 5 complicates that:</strong> Omar served Set 1 and lost; Muath served Set 2 and won; Omar served the incomplete Set 3 and was leading. Two matches of data now point in different directions — the hypothesis needs a lot more matches before it means anything.</div>
+      <span class="insight-tag tag-caution">⚠️ Mixed Signal — 2 Matches of Data</span>
+    </div>
+
+    <div class="insight-card">
+      <div class="insight-icon">🏋️</div>
+      <div class="insight-headline">Shorter match, same outcome</div>
+      <div class="insight-body">Match 5 was the shortest match yet (1h 5m of net play) and still produced a clean Muath win. This slightly weakens the "stamina favors Omar in long matches" theory raised earlier — Muath won decisively even in a short, fast session.</div>
+      <span class="insight-tag tag-caution">⚠️ Needs More Data</span>
+    </div>
+
+    <div class="insight-card">
+      <div class="insight-icon">☀️</div>
+      <div class="insight-headline">Riyadh summer heat — a shared factor</div>
+      <div class="insight-body"><strong>All 5 matches have been played in Riyadh during peak summer.</strong> Match 5 was early morning (7–9 AM) in a shaded court — cooler conditions than most prior matches — and still resulted in a clean Muath win, so heat avoidance hasn't yet shown a clear effect on outcomes either way.</div>
+      <span class="insight-tag tag-caution">⚠️ Too Early to Conclude</span>
+    </div>
+
+    <div class="insight-card">
+      <div class="insight-icon">🏆</div>
+      <div class="insight-headline">From all-draws to a real lead</div>
+      <div class="insight-body">The first two matches were both draws with identical scorelines. Since then, Muath has won 2 of the last 3 completed matches outright, with the third also leaning his way on sets (3–1). <strong>The "draw era" of this rivalry may be ending.</strong></div>
+      <span class="insight-tag tag-pattern">Pattern</span>
+    </div>
+
+  </div>
+
+</div><!-- end insights page -->
+
+</div><!-- end main -->
+
+<div class="footer">
+  🎾 Court Chronicles · Muath vs Omar · 5-match series · Riyadh · Last updated Today<br>
+  <span style="font-size:11px;">Completed sets/games only in win rates · 25 min warmup deducted from every session to get net play time · 3 incomplete sets excluded from totals</span>
+</div>
+
+<script>
+  function showTab(name) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    event.currentTarget.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
